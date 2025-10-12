@@ -2,10 +2,17 @@
 
 import base64
 import os
+import logging
 from google import genai
 from google.genai import types
 
+# Configure logger
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+
 def call_gemini(pergunta: str) -> str:
+    logger.info("Iniciando chamada ao Gemini na função call_gemini.py")
     """ 
     Método para carregar os arquivos no modelo Gemini, e 
     realizar a pergunta baseada em ambos os arquvos.
@@ -50,7 +57,7 @@ def call_gemini(pergunta: str) -> str:
                     - Use emojis para tornar a resposta mais amigável
                     - Não inclua explicações técnicas ou código
                     - Responda em português brasileiro"""
-    
+
     # Configurações de geração
     generate_content_config = types.GenerateContentConfig(
         thinking_config=types.ThinkingConfig(thinking_budget=0),
@@ -62,6 +69,7 @@ def call_gemini(pergunta: str) -> str:
 
     # Faz a chamada e coleta a resposta
     resposta = ""
+    logger.debug("Enviando requisição ao Gemini com conteúdo formatado")
     for chunk in client.models.generate_content_stream(
         model="gemini-2.5-flash-preview-04-17",
         contents=contents,
@@ -69,6 +77,5 @@ def call_gemini(pergunta: str) -> str:
     ):
         resposta += chunk.text
 
+    logger.debug(f"Resposta retornada: return resposta")
     return resposta
-
-
